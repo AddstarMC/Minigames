@@ -19,6 +19,8 @@ import org.jetbrains.annotations.Unmodifiable;
 import java.util.Collection;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.ArrayList;
+import java.util.Collections;
 
 public class MockSign extends BlockStateMock implements Sign {
     private final LinkedList<String> lines = new LinkedList<>();
@@ -36,17 +38,21 @@ public class MockSign extends BlockStateMock implements Sign {
 
     @Override
     public @NotNull List<Component> lines() {
-        return null;
+        ArrayList<Component> out = new ArrayList<>(this.lines.size());
+        for (String s : this.lines) {
+            out.add(Component.text(s));
+        }
+        return Collections.unmodifiableList(out);
     }
 
     @Override
     public @NotNull Component line(int i) throws IndexOutOfBoundsException {
-        return null;
+        return Component.text(getLine(i));
     }
 
     @Override
     public void line(int i, @NotNull Component component) throws IndexOutOfBoundsException {
-
+        setLine(i, component.toString());
     }
 
     @Override
@@ -108,17 +114,17 @@ public class MockSign extends BlockStateMock implements Sign {
 
     @Override
     public @Unmodifiable Collection<ItemStack> getDrops() {
-        return null;
+        return Collections.emptyList();
     }
 
     @Override
     public @Unmodifiable Collection<ItemStack> getDrops(@Nullable ItemStack tool) {
-        return null;
+        return Collections.emptyList();
     }
 
     @Override
     public @Unmodifiable Collection<ItemStack> getDrops(@NotNull ItemStack tool, @Nullable Entity entity) {
-        return null;
+        return Collections.emptyList();
     }
 
     @Override
@@ -143,6 +149,69 @@ public class MockSign extends BlockStateMock implements Sign {
 
     @Override
     public @NotNull SignSide getSide(@NotNull Side side) {
-        return null;
+        return new SimpleSignSide(this);
+    }
+
+    private static class SimpleSignSide implements SignSide {
+        private final MockSign parent;
+
+        SimpleSignSide(MockSign parent) {
+            this.parent = parent;
+        }
+
+        @Override
+        public @NotNull List<Component> lines() {
+            ArrayList<Component> out = new ArrayList<>(parent.lines.size());
+            for (String s : parent.lines) {
+                out.add(Component.text(s));
+            }
+            return Collections.unmodifiableList(out);
+        }
+
+        @Override
+        public @NotNull String[] getLines() {
+            return parent.getLines();
+        }
+
+        @Override
+        public @NotNull Component line(int index) {
+            return Component.text(parent.getLine(index));
+        }
+
+        @Override
+        public void line(int index, @NotNull Component component) {
+            parent.setLine(index, component.toString());
+        }
+
+        @Override
+        public boolean isGlowingText() {
+            return parent.isGlowingText();
+        }
+
+        @Override
+        public void setGlowingText(boolean glowing) {
+            parent.setGlowingText(glowing);
+        }
+
+        @Override
+        public @Nullable DyeColor getColor() {
+            return parent.getColor();
+        }
+
+        @Override
+        public void setColor(DyeColor color) {
+            parent.setColor(color);
+        }
+
+        // Backwards-compatible helpers if API requires string-based access
+        @Override
+        public @NotNull String getLine(int index) {
+            return parent.getLine(index);
+        }
+
+        @Override
+        public void setLine(int index, @NotNull String line) {
+            parent.setLine(index, line);
+        }
     }
 }
