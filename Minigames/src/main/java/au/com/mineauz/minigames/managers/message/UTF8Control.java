@@ -25,7 +25,6 @@ public class UTF8Control extends ResourceBundle.Control {
         // The below is a copy of the default implementation.
         String bundleName = toBundleName(baseName, locale);
         String resourceName = toResourceName(bundleName, "properties");
-        ResourceBundle bundle = null;
         InputStream stream = null;
         if (reload) {
             URL url = loader.getResource(resourceName);
@@ -39,14 +38,13 @@ public class UTF8Control extends ResourceBundle.Control {
         } else {
             stream = loader.getResourceAsStream(resourceName);
         }
-        if (stream != null) {
-            try {
-                // Only this line is changed to make it to read properties files as UTF-8.
-                bundle = new PropertyResourceBundle(new InputStreamReader(stream, StandardCharsets.UTF_8));
-            } finally {
-                stream.close();
-            }
+        if (stream == null) {
+            return null;
         }
-        return bundle;
+
+        try (InputStream input = stream;
+             InputStreamReader reader = new InputStreamReader(input, StandardCharsets.UTF_8)) {
+            return new PropertyResourceBundle(reader);
+        }
     }
 }
