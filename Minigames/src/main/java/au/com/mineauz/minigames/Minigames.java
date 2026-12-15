@@ -21,7 +21,6 @@ import au.com.mineauz.minigames.stats.StoredGameStats;
 import com.google.common.io.Closeables;
 import com.google.common.util.concurrent.FutureCallback;
 import com.google.common.util.concurrent.ListenableFuture;
-import io.papermc.lib.PaperLib;
 import net.milkbowl.vault.economy.Economy;
 import org.bstats.bukkit.Metrics;
 import org.bstats.charts.CustomChart;
@@ -37,7 +36,6 @@ import org.bukkit.entity.Player;
 import org.bukkit.plugin.PluginDescriptionFile;
 import org.bukkit.plugin.RegisteredServiceProvider;
 import org.bukkit.plugin.java.JavaPlugin;
-import org.bukkit.plugin.java.JavaPluginLoader;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.jetbrains.annotations.NotNull;
@@ -72,13 +70,6 @@ public class Minigames extends JavaPlugin {
     private Metrics metrics;
 
     public Minigames() {
-        super();
-        log = this.getLogger();
-        startUpHandler = new StartUpLogHandler();
-    }
-
-    protected Minigames(final JavaPluginLoader loader, final PluginDescriptionFile description, final File dataFolder, final File file) {
-        super(loader, description, dataFolder, file);
         log = this.getLogger();
         startUpHandler = new StartUpLogHandler();
     }
@@ -187,7 +178,7 @@ public class Minigames extends JavaPlugin {
                 case -1:
                     log().warning("This version of Minigames (" + VERSION.getCanonical() + ") is designed for Bukkit Version: " + SPIGOT_VERSION.getCanonical());
                     log().warning("Your version is newer: " + Bukkit.getBukkitVersion());
-                    log().warning("Please check for an updated");
+                    log().warning("Please check for an updated Version!");
 
                     break;
                 case 0:
@@ -251,7 +242,6 @@ public class Minigames extends JavaPlugin {
                     e.printStackTrace();
                 }
             }
-            PaperLib.suggestPaper(this);
             log().info(desc.getName() + " successfully enabled.");
             this.hookPlaceHolderApi();
         } catch (final Throwable e) {
@@ -331,22 +321,24 @@ public class Minigames extends JavaPlugin {
 
         try {
             this.getConfig().load(this.getDataFolder() + "/config.yml");
-            List<String> mgs = new ArrayList<>();
+            final List<String> mgs;
             if (this.getConfig().contains("minigames")) {
                 mgs = this.getConfig().getStringList("minigames");
+            } else {
+                mgs = Collections.emptyList();
             }
+
             this.debug = this.getConfig().getBoolean("debug", false);
-            final List<String> allMGS = new ArrayList<>(mgs);
 
             if (!mgs.isEmpty()) {
                 Bukkit.getScheduler().scheduleSyncDelayedTask(plugin, () -> {
-                    for (final String minigame : allMGS) {
-                        final Minigame game = new Minigame(minigame);
+                    for (final String minigameName : mgs) {
+                        final Minigame game = new Minigame(minigameName);
                         try {
                             game.loadMinigame();
                             this.minigameManager.addMinigame(game);
                         } catch (final Exception e) {
-                            this.getLogger().severe(ChatColor.RED + "Failed to load \"" + minigame + "\"! The configuration file may be corrupt or missing!");
+                            this.getLogger().severe(ChatColor.RED + "Failed to load \"" + minigameName + "\"! The configuration file may be corrupt or missing!");
                             e.printStackTrace();
                         }
                     }
