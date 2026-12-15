@@ -123,7 +123,7 @@ public class ResourcePackCommand implements ICommand {
                 return true;
             case "clear":
                 for (MinigamePlayer p : plugin.getPlayerManager().getAllMinigamePlayers()) {
-                    p.applyResourcePack(plugin.getResourceManager().getResourcePack("empty"));
+                    p.clearResourcePacks();
                 }
                 return true;
         }

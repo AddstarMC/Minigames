@@ -75,6 +75,7 @@ public class MinigamePlayer implements ScriptObject {
     private final @Nullable StoredPlayerCheckpoints spc;
     private @NotNull List<@NotNull String> claimedRewards = new ArrayList<>();
     private int lateJoinTimer = -1;
+    private final @NotNull Set<@NotNull UUID> appliedResourcePacks = new HashSet<>();
 
     public MinigamePlayer(final @NotNull Player player) {
         this.player = player;
@@ -774,14 +775,34 @@ public class MinigamePlayer implements ScriptObject {
         return this.claimedScoreSigns.contains(id);
     }
 
+    /**
+     * Sends a pack on top of any the player already has, such as the server's own pack.
+     */
     public boolean applyResourcePack(final @NotNull ResourcePack pack) {
         try {
-            this.player.getPlayer().setResourcePack(pack.getUrl().toString(), pack.getSH1Hash());
+            this.player.addResourcePack(pack.getUUID(), pack.getUrl().toString(), pack.getSH1Hash(), null, false);
+            this.appliedResourcePacks.add(pack.getUUID());
             return true;
         } catch (final IllegalArgumentException e) {
             Minigames.log().warning(e.getMessage());
         }
         return false;
+    }
+
+    /**
+     * Removes the packs Minigames sent to this player, leaving other packs in place.
+     *
+     * @return true if any pack was removed
+     */
+    public boolean clearResourcePacks() {
+        if (this.appliedResourcePacks.isEmpty()) {
+            return false;
+        }
+        for (final UUID id : this.appliedResourcePacks) {
+            this.player.removeResourcePack(id);
+        }
+        this.appliedResourcePacks.clear();
+        return true;
     }
 
     public void addClaimedScore(final @NotNull Location loc) {

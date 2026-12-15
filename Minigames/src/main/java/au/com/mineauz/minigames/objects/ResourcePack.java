@@ -14,6 +14,7 @@ import java.io.InputStream;
 import java.net.MalformedURLException;
 import java.net.URL;
 import java.nio.file.Files;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.security.MessageDigest;
@@ -21,6 +22,7 @@ import java.security.NoSuchAlgorithmException;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.UUID;
 
 public final class ResourcePack implements ConfigurationSerializable {
     private static final String ext = "resourcepack";
@@ -278,6 +280,16 @@ public final class ResourcePack implements ConfigurationSerializable {
      */
     public URL getUrl() {
         return this.url;
+    }
+
+    /**
+     * Gets the id this pack is sent to clients with, so it can be removed
+     * again without touching packs sent by other plugins.
+     *
+     * @return the pack id
+     */
+    public @NotNull UUID getUUID() {
+        return UUID.nameUUIDFromBytes(("minigames:" + this.name).getBytes(StandardCharsets.UTF_8));
     }
 
     @Override

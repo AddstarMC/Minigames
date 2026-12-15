@@ -5,10 +5,6 @@ import au.com.mineauz.minigames.config.MinigameSave;
 import au.com.mineauz.minigames.objects.ResourcePack;
 
 import java.io.IOException;
-import java.net.MalformedURLException;
-import java.net.URI;
-import java.net.URISyntaxException;
-import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -41,17 +37,6 @@ public class ResourcePackManager {
         return resourceDir;
     }
 
-    private boolean loadEmptyPack() {
-        try {
-            URL u = new URI("https://github.com/AddstarMC/Minigames/blob/master/Minigames/src/main/resources/resourcepack/emptyResourcePack.zip").parseServerAuthority().toURL();
-            ResourcePack empty = new ResourcePack("empty", u);
-            addResourcePack(empty);
-            return true;
-        } catch (MalformedURLException | URISyntaxException e) {
-            return false;
-        }
-    }
-
     public ResourcePack getResourcePack(String name) {
         if (!enabled) return null;
         ResourcePack pack = resources.get(name);
@@ -72,6 +57,7 @@ public class ResourcePackManager {
 
     public boolean initialize(final MinigameSave c) {
         this.config = c;
+        // The "empty" pack was used to reset players before packs could be removed by id.
         boolean emptyPresent = false;
         final List<ResourcePack> resources = new ArrayList<>();
         final Object objects = this.config.getConfig().get("resources");
@@ -82,21 +68,17 @@ public class ResourcePackManager {
                 }
             }
         }
+        enabled = true;
         for (final ResourcePack pack : resources) {
             if (pack.getName().equals("empty")) {
                 emptyPresent = true;
-                enabled = true;
+                continue;
             }
             addResourcePack(pack);
         }
-        if (!emptyPresent) {
-            if (!loadEmptyPack()) {
-                Minigames.log().warning("Minigames Resource Manager could not create the empty reset pack");
-                enabled = false;
-                return false;
-            }
+        if (emptyPresent) {
+            saveResources();
         }
-        enabled = true;
         return true;
     }
 

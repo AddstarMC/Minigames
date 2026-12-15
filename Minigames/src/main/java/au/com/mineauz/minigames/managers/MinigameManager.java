@@ -120,11 +120,8 @@ public class MinigameManager {
             final ResourcePackModule module = (ResourcePackModule) minigame.getModule("ResourcePack");
             if (module != null) {
                 if (module.isEnabled()) {
-                    final ResourcePack pack = PLUGIN.getResourceManager().getResourcePack("empty");
-                    if (pack.isValid()) {
-                        for (final MinigamePlayer player : minigame.getPlayers()) {
-                            player.applyResourcePack(pack);
-                        }
+                    for (final MinigamePlayer player : minigame.getPlayers()) {
+                        player.clearResourcePacks();
                     }
                 }
             }

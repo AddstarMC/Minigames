@@ -368,13 +368,9 @@ public class MinigamePlayerManager {
     }
 
     public void clearResourcePack(@NotNull Minigame game) {
-        ResourcePack pack = plugin.getResourceManager().getResourcePack("empty");
-        if (pack != null && pack.isValid()) {
-            for (MinigamePlayer player : game.getPlayers()) {
-                player.applyResourcePack(pack);
-            }
+        for (MinigamePlayer player : game.getPlayers()) {
+            player.clearResourcePacks();
         }
-
     }
 
     public void getStartLocations(@NotNull List<@NotNull MinigamePlayer> players, @NotNull Minigame game) {
@@ -694,10 +690,8 @@ public class MinigamePlayerManager {
                 player.updateInventory();
             }
             if (ResourcePackModule.getMinigameModule(minigame).isEnabled()) {
-                if (player.applyResourcePack(plugin.getResourceManager().getResourcePack("empty"))) {
-                    Minigames.log().warning("Could not apply empty resource pack to " + player.getDisplayName());
-                } else {
-                    player.sendInfoMessage(MinigameUtils.getLang("minigames.resourcepack.remove"));
+                if (player.clearResourcePacks()) {
+                    player.sendInfoMessage(MinigameUtils.getLang("minigame.resourcepack.remove"));
                 }
             }
             if (player.getPlayer().getGameMode() != GameMode.CREATIVE)
