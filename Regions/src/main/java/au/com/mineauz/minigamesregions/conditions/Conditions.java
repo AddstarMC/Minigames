@@ -59,7 +59,7 @@ public class Conditions {
 
         try {
             if (condition != null) {
-                return conditions.get(name.toUpperCase()).getDeclaredConstructor().newInstance();
+                return condition.getDeclaredConstructor().newInstance();
             }
         } catch (InstantiationException | IllegalAccessException | NoSuchMethodException |
                  InvocationTargetException e) {
