@@ -21,6 +21,7 @@ import au.com.mineauz.minigamesregions.triggers.Triggers;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
+import org.jetbrains.annotations.NotNull;
 import org.bukkit.configuration.file.FileConfiguration;
 
 import java.util.*;
@@ -136,6 +137,22 @@ public class RegionModule extends MinigameModule {
         }
     }
 
+    /**
+     * Gets the world a region or node point is in. Throws if the world isn't loaded, so the
+     * minigame fails to load instead of being saved again without its region and node locations.
+     */
+    private @NotNull World requireWorld(@NotNull FileConfiguration config, @NotNull String path, @NotNull String what) {
+        String worldName = config.getString(path + "world");
+        if (worldName == null) {
+            throw new IllegalStateException(what + " in " + getMinigame() + " has no world set");
+        }
+        World world = Minigames.getPlugin().getServer().getWorld(worldName);
+        if (world == null) {
+            throw new IllegalStateException(what + " in " + getMinigame() + " is in world '" + worldName + "', which is not loaded");
+        }
+        return world;
+    }
+
     @Override
     public void load(FileConfiguration config) {
         if (config.contains(getMinigame() + ".regions")) {
@@ -143,8 +160,8 @@ public class RegionModule extends MinigameModule {
             for (String name : rs) {
                 String cloc1 = getMinigame() + ".regions." + name + ".point1.";
                 String cloc2 = getMinigame() + ".regions." + name + ".point2.";
-                World w1 = Minigames.getPlugin().getServer().getWorld(config.getString(cloc1 + "world"));
-                World w2 = Minigames.getPlugin().getServer().getWorld(config.getString(cloc2 + "world"));
+                World w1 = requireWorld(config, cloc1, "Region " + name);
+                World w2 = requireWorld(config, cloc2, "Region " + name);
                 double x1 = config.getDouble(cloc1 + "x");
                 double x2 = config.getDouble(cloc2 + "x");
                 double y1 = config.getDouble(cloc1 + "y");
@@ -198,7 +215,7 @@ public class RegionModule extends MinigameModule {
             Set<String> rs = config.getConfigurationSection(getMinigame() + ".nodes").getKeys(false);
             for (String name : rs) {
                 String cloc1 = getMinigame() + ".nodes." + name + ".point.";
-                World w1 = Minigames.getPlugin().getServer().getWorld(config.getString(cloc1 + "world"));
+                World w1 = requireWorld(config, cloc1, "Node " + name);
                 double x1 = config.getDouble(cloc1 + "x");
                 double y1 = config.getDouble(cloc1 + "y");
                 double z1 = config.getDouble(cloc1 + "z");
