@@ -72,14 +72,15 @@ public class ScoreRangeCondition extends ACondition {
             return player.getScore() >= min.getFlag() && player.getScore() <= max.getFlag();
         } else {
             if (player.getMinigame().isTeamGame()) {
-                @Nullable Team team = null;
+                final @Nullable Team team;
 
-                if (scoreHolder.getFlag() == ScoreHolderType.AUTODETECT_TEAM ) {
+                if (scoreHolder.getFlag() == ScoreHolderType.AUTODETECT_TEAM) {
+                    // the player's own team
                     team = player.getTeam();
-                }
-                if (team != null) {
+                } else {
+                    // the team chosen in the "Team" setting
                     TeamsModule tm = TeamsModule.getMinigameModule(player.getMinigame());
-                    team = tm.getTeam(TeamColor.valueOf(this.team.getFlag()));
+                    team = tm == null ? null : tm.getTeam(TeamColor.valueOf(this.team.getFlag()));
                 }
 
                 if (team != null) {
