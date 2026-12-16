@@ -2,6 +2,7 @@ package au.com.mineauz.minigames.managers;
 
 import au.com.mineauz.minigames.Minigames;
 import au.com.mineauz.minigames.minigame.Minigame;
+import au.com.mineauz.minigames.minigame.Team;
 import au.com.mineauz.minigames.minigame.modules.MinigameModule;
 import au.com.mineauz.minigames.objects.MinigamePlayer;
 import au.com.mineauz.minigames.objects.ModulePlaceHolderProvider;
@@ -13,6 +14,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.*;
 
 public class PlaceHolderManager extends PlaceholderExpansion {
+    private static final String PLAYER_PREFIX = "player_";
     private final Minigames plugin;
     private final List<ModulePlaceHolderProvider> providers;
     private final Map<String, String> identifiers;
@@ -24,6 +26,9 @@ public class PlaceHolderManager extends PlaceholderExpansion {
         identifiers.put("gameCount", "CORE");
         identifiers.put("enabledGameCount", "CORE");
         identifiers.put("totalPlaying", "CORE");
+        identifiers.put(PLAYER_PREFIX + "game", "CORE");
+        identifiers.put(PLAYER_PREFIX + "team", "CORE");
+        identifiers.put(PLAYER_PREFIX + "teamcolor", "CORE");
     }
 
     public Set<String> getRegisteredPlaceHolders() {
@@ -67,6 +72,9 @@ public class PlaceHolderManager extends PlaceholderExpansion {
         }
         if (!identifiers.containsKey(identifier)) {
             return null;
+        }
+        if (identifier.startsWith(PLAYER_PREFIX)) {
+            return getPlayerPlaceholder(player, identifier.substring(PLAYER_PREFIX.length()));
         }
         Set<String> games = plugin.getMinigameManager().getAllMinigames().keySet();
         if (identifier.contains("_")) {
@@ -137,6 +145,25 @@ public class PlaceHolderManager extends PlaceholderExpansion {
                 default -> null;
             };
         }
+    }
+
+    /**
+     * Placeholders about the player viewing them. Each is empty when the player isn't in a
+     * minigame (or, for the team ones, isn't on a team), so they can be tested in conditions.
+     */
+    private @NotNull String getPlayerPlaceholder(@NotNull Player player, @NotNull String key) {
+        MinigamePlayer mgPlayer = plugin.getPlayerManager().getMinigamePlayer(player);
+        if (mgPlayer == null || !mgPlayer.isInMinigame()) {
+            return "";
+        }
+        Minigame minigame = mgPlayer.getMinigame();
+        Team team = mgPlayer.getTeam();
+        return switch (key) {
+            case "game" -> minigame == null ? "" : minigame.getName(false);
+            case "team" -> team == null ? "" : team.getColor().name().toLowerCase(Locale.ROOT);
+            case "teamcolor" -> team == null ? "" : "&" + team.getChatColor().getChar();
+            default -> "";
+        };
     }
 
     public void addGameIdentifiers(Minigame game) {
